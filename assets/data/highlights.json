@@ -30,7 +30,12 @@
     "who": "Meng-Ching Chen, Xin-You Song, Sheng-Bi Chen",
     "program": "mllm",
     "tone": "silver",
-    "link": "https://zeroqiaoba.github.io/MER-Challenge/"
+    "link": "https://zeroqiaoba.github.io/MER-Challenge/",
+    "image": {
+      "src": "assets/img/news/2026-07-mer2026-second-place-certificate.png",
+      "alt": "ACM Multimedia 2026 certificate of achievement: second place in MER 2026 Track 3",
+      "alt_zh": "ACM Multimedia 2026 成就證書：MER 2026 第三軌第二名"
+    }
   },
   {
     "id": "sympo-2026",
