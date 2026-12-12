@@ -1,5 +1,23 @@
 [
   {
+    "id": "nycu-lab-mgmt-2026-silver",
+    "kind": "award",
+    "date": "2026-12",
+    "kicker": "Award · NYCU",
+    "kicker_zh": "獎項 · 國立陽明交通大學",
+    "title": "Silver Award, 2026 Outstanding Laboratory and Research Team Management Competition",
+    "title_zh": "115 年優良實驗室與研究團隊管理競賽銀獎",
+    "detail": "A university-wide competition. The award ceremony is on December 30, 2026.",
+    "detail_zh": "全校性競賽，頒獎典禮於 115 年 12 月 30 日舉行。",
+    "who": "AIMLab · Chia-Yen Lee",
+    "tone": "silver",
+    "image": {
+      "src": "assets/img/news/2026-12-nycu-lab-management-award-poster.png",
+      "alt": "NYCU announcement poster listing the winners of the 2026 Outstanding Laboratory and Research Team Management Competition",
+      "alt_zh": "國立陽明交通大學 115 年優良實驗室與研究團隊管理競賽獲獎名單海報"
+    }
+  },
+  {
     "id": "mer2026-silver",
     "kind": "award",
     "date": "2026-07",

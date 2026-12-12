@@ -9,11 +9,32 @@
  */
 'use strict';
 
+/* ================================================================ Images */
+
+// Uploaded images (news and Spotlight) live in assets/img/news/; same rule as the admin validator.
+const NEWS_IMAGE_RE = /^assets\/img\/news\/[a-z0-9][a-z0-9-]{0,80}\.(png|jpg|webp|gif)$/;
+const isUploadedImage = img => !!img && NEWS_IMAGE_RE.test(String(img.src || '').trim());
+
+/** <img> whose alt text follows the language switch (see the aim:lang listener below). */
+function bilingualImg(img, extra = '') {
+  return `<img src="${escapeAttr(img.src.trim())}" alt="${escapeAttr(tx(img.alt, img.alt_zh))}" data-alt-en="${escapeAttr(img.alt || '')}" data-alt-zh="${escapeAttr(img.alt_zh || '')}" loading="lazy" decoding="async"${extra}>`;
+}
+/** Attribute for an aria-label that follows the language switch. */
+function bilingualLabel(en, zh) {
+  return `aria-label="${escapeAttr(tx(en, zh))}" data-label-en="${escapeAttr(en)}" data-label-zh="${escapeAttr(zh)}"`;
+}
+document.addEventListener('aim:lang', () => {
+  document.querySelectorAll('img[data-alt-en]').forEach(img => { img.alt = tx(img.dataset.altEn, img.dataset.altZh); });
+  document.querySelectorAll('[data-label-en]').forEach(node => node.setAttribute('aria-label', tx(node.dataset.labelEn, node.dataset.labelZh)));
+});
+
 /* ================================================================ News */
 
 /**
- * News feed. Items: { date: "YYYY-MM-DD" | "YYYY-MM", text, links?: { paper, code, project, program } }.
- * The home container (data-limit="5") shows the newest five; news.html shows everything grouped by year.
+ * News feed. Items: { date: "YYYY-MM-DD" | "YYYY-MM", text, links?: { paper, code, project, program },
+ * images?: [{ src: "assets/img/news/<file>", alt, alt_zh? }] }.
+ * The home container (data-limit="5") shows the newest five, text only; news.html shows everything
+ * grouped by year, with each item's images as thumbnails that open full size (initNewsLightbox).
  * The day in "date" only orders items; the page shows month and year.
  */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -23,7 +44,14 @@ function newsDate(date) {
   if (!y) return '';
   return m ? t(`${MONTHS[+m - 1]} ${y}`, `${y} 年 ${+m} 月`) : t(y, `${y} 年`);
 }
-function newsItem(item) {
+function newsImages(item) {
+  const images = (Array.isArray(item.images) ? item.images : []).filter(isUploadedImage);
+  if (!images.length) return '';
+  return `<span class="news-images">${images.map(img => {
+    return `<button type="button" class="news-thumb" data-full="${escapeAttr(img.src.trim())}" ${bilingualLabel('Enlarge image', '放大圖片')}>${bilingualImg(img)}</button>`;
+  }).join('')}</span>`;
+}
+function newsItem(item, { images = false } = {}) {
   const links = item.links || {};
   const pills = [
     links.paper ? pillLink(safeUrl(links.paper), 'Paper', { zh: '論文' }) : '',
@@ -35,7 +63,7 @@ function newsItem(item) {
   return `
     <div class="news-item">
       <span class="news-date">${newsDate(item.date)}</span>
-      <span class="news-text">${t(item.text || '', item.text_zh)}${pills ? `<span class="news-links">${pills}</span>` : ''}</span>
+      <span class="news-text">${t(item.text || '', item.text_zh)}${pills ? `<span class="news-links">${pills}</span>` : ''}${images ? newsImages(item) : ''}</span>
     </div>`;
 }
 function renderNews(items, el) {
@@ -50,8 +78,28 @@ function renderNews(items, el) {
   el.innerHTML = years.map(year => `
     <section class="news-year">
       <h3 class="pub-year-title">${escapeHtml(year)}<span class="pub-year-count">${sorted.filter(n => String(n.date || '').startsWith(year)).length}</span></h3>
-      ${sorted.filter(n => String(n.date || '').startsWith(year)).map(newsItem).join('')}
+      ${sorted.filter(n => String(n.date || '').startsWith(year)).map(n => newsItem(n, { images: true })).join('')}
     </section>`).join('');
+  initNewsLightbox(el);
+}
+
+/** Thumbnails open the full image in a modal <dialog>; a click anywhere or Esc closes it. Alt text follows the language switch. */
+function initNewsLightbox(el) {
+  if (!el.querySelector('.news-thumb') || el.dataset.lightbox) return;
+  el.dataset.lightbox = '1';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'news-lightbox';
+  dialog.innerHTML = '<img alt="">';
+  document.body.appendChild(dialog);
+  const big = dialog.querySelector('img');
+  el.addEventListener('click', event => {
+    const thumb = event.target.closest('.news-thumb');
+    if (!thumb) return;
+    big.src = thumb.dataset.full;
+    big.alt = thumb.querySelector('img').alt;
+    dialog.showModal();
+  });
+  dialog.addEventListener('click', () => dialog.close());
 }
 
 /* ================================================================ Highlights */
@@ -67,6 +115,10 @@ const HIGHLIGHT_ICONS = {
  * links to its program; on a program page pass { program: id } to filter. A card with its own
  * "link" (a results page, a paper) opens that in a new tab instead.
  * The surrounding <section> is hidden when there is nothing to show.
+ *
+ * Every card opens with a 16:9 thumbnail: its uploaded "image" scaled to fit (never cropped),
+ * or, without one, its kind icon. The cards sit in a horizontal carousel, about 2.4 per view so the next one peeks in (scroll-snap; arrows and
+ * dots appear only when the cards do not all fit). No autoplay.
  */
 function renderHighlights(items, el, { program = '' } = {}) {
   if (!el) return;
@@ -77,11 +129,14 @@ function renderHighlights(items, el, { program = '' } = {}) {
   const section = el.closest('section');
   if (section) section.hidden = !list.length;
 
-  el.innerHTML = list.map(h => {
+  const cards = list.map(h => {
     const kind = HIGHLIGHT_ICONS[h.kind] ? h.kind : 'paper';
     const tone = h.tone === 'silver' ? ' hl-card--silver' : '';        // 2nd place and the like: silver, never gold
+    const thumb = isUploadedImage(h.image)
+      ? `<div class="hl-thumb">${bilingualImg(h.image)}</div>`
+      : `<div class="hl-thumb hl-thumb--icon hl-icon--${kind}">${HIGHLIGHT_ICONS[kind]}</div>`;
     const body = `
-      <div class="hl-icon hl-icon--${kind}">${HIGHLIGHT_ICONS[kind]}</div>
+      ${thumb}
       <div class="hl-body">
         <div class="hl-kicker">${t(h.kicker || '', h.kicker_zh)}</div>
         <h3 class="hl-title">${t(h.title || '', h.title_zh)}</h3>
@@ -96,6 +151,52 @@ function renderHighlights(items, el, { program = '' } = {}) {
       ? `<a class="hl-card hl-card--${kind}${tone}" href="${programHref(h.program)}">${body}</a>`
       : `<div class="hl-card hl-card--${kind}${tone}">${body}</div>`;
   }).join('');
+  el.innerHTML = `
+    <div class="hl-track" tabindex="0" ${bilingualLabel('Achievements, scroll sideways for more', '成果，可左右滑動查看更多')}>${cards}</div>
+    <div class="hl-nav" hidden>
+      <button type="button" class="hl-arrow" data-step="-1" ${bilingualLabel('Previous', '上一則')}>‹</button>
+      <div class="hl-dots">${list.map((_, i) => `<button type="button" class="hl-dot" data-index="${i}" ${bilingualLabel(`Go to item ${i + 1}`, `第 ${i + 1} 則`)}></button>`).join('')}</div>
+      <button type="button" class="hl-arrow" data-step="1" ${bilingualLabel('Next', '下一則')}>›</button>
+    </div>`;
+  initHighlightCarousel(el);
+}
+
+/** Arrows step one card, dots jump to a card; both hide when every card already fits. */
+function initHighlightCarousel(el) {
+  const track = el.querySelector('.hl-track');
+  const nav = el.querySelector('.hl-nav');
+  const cards = [...track.children];
+  const dots = [...nav.querySelectorAll('.hl-dot')];
+  if (!cards.length) return;
+  const offset = i => cards[i].offsetLeft - cards[0].offsetLeft;
+  function update() {
+    const max = track.scrollWidth - track.clientWidth;
+    nav.hidden = max <= 2;
+    track.classList.toggle('is-scrollable', max > 2);
+    const [prev, next] = nav.querySelectorAll('.hl-arrow');
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+    let active = 0;
+    cards.forEach((_, i) => { if (offset(i) <= track.scrollLeft + 2) active = i; });
+    if (track.scrollLeft >= max - 2) active = cards.length - 1;
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === active ? 'true' : 'false'));
+  }
+  nav.addEventListener('click', event => {
+    const arrow = event.target.closest('.hl-arrow');
+    const dot = event.target.closest('.hl-dot');
+    if (arrow) {
+      const step = cards.length > 1 ? offset(1) : track.clientWidth;
+      track.scrollBy({ left: step * Number(arrow.dataset.step) });
+    } else if (dot) {
+      track.scrollTo({ left: offset(Number(dot.dataset.index)) });
+    }
+  });
+  let frame = 0;
+  const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
+  track.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  track.querySelectorAll('img').forEach(img => img.addEventListener('load', schedule, { once: true }));
+  update();
 }
 
 /* ================================================================ People */

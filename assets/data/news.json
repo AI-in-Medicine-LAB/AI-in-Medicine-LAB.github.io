@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12",
+    "text": "AIMLab receives the Silver Award in NYCU’s 2026 Outstanding Laboratory and Research Team Management Competition. The award ceremony is on December 30.",
+    "text_zh": "本實驗室獲國立陽明交通大學 115 年優良實驗室與研究團隊管理競賽銀獎，頒獎典禮於 12 月 30 日舉行。",
+    "images": [
+      {
+        "src": "assets/img/news/2026-12-nycu-lab-management-award-poster.png",
+        "alt": "NYCU announcement poster listing the winners of the 2026 Outstanding Laboratory and Research Team Management Competition",
+        "alt_zh": "國立陽明交通大學 115 年優良實驗室與研究團隊管理競賽獲獎名單海報"
+      }
+    ]
+  },
+  {
     "date": "2026-11",
     "text": "SymPO: Consistency by Construction via Permutation Symmetry for Preference Optimization will be presented at the MRAC Workshop of ACM Multimedia 2026 in Rio de Janeiro (Nov 10–14).",
     "text_zh": "SymPO: Consistency by Construction via Permutation Symmetry for Preference Optimization 將於 ACM Multimedia 2026 的 MRAC Workshop 發表（里約熱內盧，11 月 10–14 日）。",
