@@ -270,7 +270,7 @@ function piAward(a) {
 
 /**
  * A paper's award labels. A challenge ranking is the challenge name (neutral) then one gold label per
- * result: [RFMiD Challenge] [總成績世界第四] [任務四世界第三]. A named award is one gold label.
+ * result: [RFMiD Challenge] [總成績第四] [任務四第三名]. A named award is one gold label.
  * award_link (optional) makes the challenge name, or the named award, link to its page.
  */
 function publicationAward(pub) {
