@@ -296,13 +296,13 @@
     },
     "bibtex": "@inproceedings{wu2023predicting,\n  title = {Predicting Car Accidents with YOLOv7 Object Detection and Object Relationships},\n  author = {Ming-Xuan Wu and Chi-Sheng Chang and Jr-Ming Miao and Chia-Yen Lee},\n  year = {2023},\n  booktitle = {IEEE International Conference on Multimedia and Expo Workshops (ICMEW)},\n  publisher = {IEEE},\n  doi = {10.1109/ICMEW59549.2023.00021}\n}",
     "award_link": "https://sites.google.com/view/tvcd-tw/ava-challenge",
-    "award_zh": "AVA Challenge 總成績世界第一",
+    "award_zh": "AVA Challenge 總成績第一",
     "award_challenge": "AVA Challenge",
     "award_results": [
       "1st Overall"
     ],
     "award_results_zh": [
-      "總成績世界第一"
+      "總成績第一"
     ]
   },
   {
@@ -322,13 +322,13 @@
     "bibtex": "@inproceedings{wang2023using,\n  title = {Using an ensemble Mask R-CNN model on tumor cellularity estimation},\n  author = {Ching-Ping Wang and Hsiang-Chin Chien and Chun-Tung Tseng and Zhao-Xiang Luo and Jung-Chih Chen and Chia-Yen Lee},\n  year = {2023},\n  booktitle = {IEEE International Symposium on Biomedical Imaging (ISBI 2023), PAIP 2023 Challenge}\n}",
     "manual": true,
     "award_link": "https://2023paip.grand-challenge.org/",
-    "award_zh": "PAIP 2023 Challenge 總成績世界第四",
+    "award_zh": "PAIP 2023 Challenge 總成績第四",
     "award_challenge": "PAIP 2023 Challenge",
     "award_results": [
       "4th Overall"
     ],
     "award_results_zh": [
-      "總成績世界第四"
+      "總成績第四"
     ]
   },
   {
@@ -552,13 +552,13 @@
     "bibtex": "@inproceedings{yeh2021retinal,\n  title = {Retinal Image Analysis for multi-Disease Detection Challenge},\n  author = {Hung Yeh and Kai-Wen Cheng and Chia-Yen Lee},\n  year = {2021},\n  booktitle = {IEEE International Symposium on Biomedical Imaging (ISBI 2021), RFMiD Challenge}\n}",
     "manual": true,
     "award_link": "https://doi.org/10.1016/j.media.2024.103365",
-    "award_zh": "RFMiD Challenge 世界第五",
+    "award_zh": "RFMiD Challenge 第五名",
     "award_challenge": "RFMiD Challenge",
     "award_results": [
       "5th Place"
     ],
     "award_results_zh": [
-      "世界第五"
+      "第五名"
     ]
   },
   {
@@ -626,13 +626,13 @@
     "bibtex": "@inproceedings{zheng2020automated,\n  title = {Automated Segmentation of Coronary Arteries},\n  author = {Jing-Yang Zheng and Hsiang-Chin Chien and Ching-Ping Wang and Yu-Chuan Chen and Chung-Ming Chen and Tzung-Dau Wang and Wen-Jeng Lee and Chia-Yen Lee},\n  year = {2020},\n  booktitle = {MICCAI 2020, Automated Segmentation of Coronary Arteries Challenge}\n}",
     "manual": true,
     "award_link": "https://innoaward.taiwan-healthcare.org/award_detail.php?REFDOCID=0r4r6dyav7nxl3ih&REFDOCTYPID=0r4ggllnka0x43sh&num=1",
-    "award_zh": "ASOCA Challenge 世界第三",
+    "award_zh": "ASOCA Challenge 第三名",
     "award_challenge": "ASOCA Challenge",
     "award_results": [
       "3rd Place"
     ],
     "award_results_zh": [
-      "世界第三"
+      "第三名"
     ]
   },
   {
